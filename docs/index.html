@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>strkBTC reserve monitor</title>
+<meta name="description" content="Independent, verifiable view of the BTC that backs strkBTC on Starknet: reserve ratio, Federation multisig, signers, withdrawals.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--line:#e6e2d9;--card:#fff;--ok:#2e7d32;--bad:#c62828;--warn:#b26a00;--acc:#c2410c}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--fg:#eceae4;--mut:#9c988e;--line:#2d2b27;--card:#1b1a17;--ok:#66bb6a;--bad:#ef5350;--warn:#ffb74d;--acc:#fb923c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:22px;margin:0}h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:36px 0 12px}
+.sub{color:var(--mut);margin:4px 0 0}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:24px}@media(max-width:720px){.hero{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.big{font-size:44px;font-weight:650;letter-spacing:-.02em;line-height:1.1}.big small{font-size:16px;color:var(--mut);font-weight:400}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:12px}.kv div:nth-child(odd){color:var(--mut)}
+ul.checks{list-style:none;padding:0;margin:0}ul.checks li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}ul.checks li:last-child{border:0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;font-size:13px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.alert{border-left:3px solid var(--warn);padding:8px 12px;margin:6px 0;background:var(--card)}.alert.high{border-color:var(--bad)}
+a{color:var(--acc)}code{background:var(--card);border:1px solid var(--line);padding:2px 6px;border-radius:5px}
+.spark{width:100%;height:80px}footer{margin-top:48px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>strkBTC reserve monitor</h1>
+<p class="sub">An independent, verifiable view of the bitcoin that backs strkBTC on Starknet. Built only from public chain data; not affiliated with StarkWare, the Starknet Foundation or the Federation.</p>
+
+<section class="hero">
+  <div class="card">
+    <div class="sub">BTC held by the Federation vault / strkBTC supply</div>
+    <div class="big" id="ratio">…</div>
+    <div class="kv">
+      <div>strkBTC supply</div><div class="mono" id="supply"></div>
+      <div>BTC in vault</div><div class="mono" id="held"></div>
+      <div>Difference</div><div class="mono" id="short"></div>
+      <div>Updated</div><div id="updated"></div>
+    </div>
+    <svg class="spark" id="spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="reserve ratio history"></svg>
+  </div>
+  <div class="card">
+    <div class="sub">What this page verifies</div>
+    <ul class="checks" id="checks"></ul>
+  </div>
+</section>
+
+<div id="alerts"></div>
+
+<h2>Reserve history since launch</h2>
+<div class="card">
+  <svg class="spark" id="timeline" viewBox="0 0 600 140" preserveAspectRatio="none" style="height:140px" aria-label="BTC in vault vs strkBTC supply since launch"></svg>
+  <p class="sub">Reconstructed from every vault transaction on Bitcoin and every mint and withdrawal on Starknet. <span style="color:var(--acc)">■</span> BTC in vault, <span style="color:var(--mut)">■</span> strkBTC supply.</p>
+  <div id="episodes"></div>
+</div>
+
+<h2>Vault flows outside the bridge</h2>
+<div class="card">
+  <p class="sub">BTC that left the vault without a withdrawal request on Starknet, and BTC that arrived without being minted. Normal operation produces none.</p>
+  <table id="flows"><thead><tr><th>Time</th><th>Direction</th><th>Counterparty</th><th class="num">Amount</th></tr></thead><tbody></tbody></table>
+</div>
+
+<h2>Signers</h2>
+<div class="card"><table id="signers"><thead><tr><th>Bitcoin key</th><th>Starknet address</th><th class="num">Deposits witnessed</th><th class="num">Median delay</th><th class="num">p90 delay</th></tr></thead><tbody></tbody></table>
+<p class="sub">Delay = time from the deposit's Bitcoin confirmation to the signer's <span class="mono">witness_deposit</span> on Starknet. Signers wait for 6 confirmations, so about an hour is the floor.</p></div>
+
+<h2>Withdrawals</h2>
+<div class="card">
+  <div class="kv" id="wsum"></div>
+  <h3 class="sub" style="margin-top:16px">Pending</h3>
+  <table id="pending"><thead><tr><th>Destination</th><th class="num">Amount</th><th class="num">Waiting</th></tr></thead><tbody></tbody></table>
+  <h3 class="sub" style="margin-top:16px">Recent payouts</h3>
+  <table id="recent"><thead><tr><th>Requested</th><th>Bitcoin tx</th><th class="num">Amount</th><th class="num">Received</th><th class="num">Time to pay</th></tr></thead><tbody></tbody></table>
+</div>
+
+<h2>Who pays Bitcoin fees</h2>
+<div class="card kv" id="fees"></div>
+
+<h2>Verify it yourself</h2>
+<div class="card">
+  <div class="kv" id="links"></div>
+  <p>Reproduce every number: <code>git clone</code> this repository and run <code>python3 collector/collect.py</code> (Python 3 standard library only). Data files: <a href="data/latest.json">latest.json</a>, <a href="data/history.json">history.json</a>.</p>
+  <p>Embed the badge: <img id="badge" src="data/badge.svg" alt="strkBTC reserve badge" style="vertical-align:middle"><br><code id="embed"></code></p>
+</div>
+
+<footer>Open source (Apache-2.0). Data refreshes hourly via GitHub Actions; if a run fails, the page shows the last good snapshot and its time.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const btc = s => (s / 1e8).toLocaleString("en-US", {minimumFractionDigits: 8, maximumFractionDigits: 8});
+const short = (s, n = 8) => s ? s.slice(0, n) + "…" + s.slice(-6) : "";
+const ago = t => { const m = Math.round((Date.now() / 1000 - t) / 60); return m < 90 ? m + " min ago" : Math.round(m / 60) + " h ago"; };
+const day = t => t ? new Date(t * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const row = cells => "<tr>" + cells.map(([v, cls]) => `<td class="${cls || ""}">${v}</td>`).join("") + "</tr>";
+
+async function load() {
+  const [d, h] = await Promise.all([fetch("data/latest.json").then(r => r.json()), fetch("data/history.json").then(r => r.json()).catch(() => [])]);
+  const r = d.reserve;
+  $("ratio").innerHTML = (r.ratio * 100).toFixed(4) + "%";
+  $("ratio").className = "big " + (r.ratio >= 0.9999 ? "ok" : "bad");
+  $("supply").textContent = btc(r.supply) + " strkBTC";
+  $("held").textContent = btc(r.held) + " BTC";
+  $("short").textContent = (r.shortfall > 0 ? "−" : "+") + Math.abs(r.shortfall).toLocaleString() + " sats " + (r.shortfall > 0 ? "(supply exceeds vault)" : "(vault exceeds supply)");
+  $("updated").textContent = ago(d.updated_at) + " · Starknet block " + d.starknet_block;
+
+  const ms = d.multisig, live = d.signers.length;
+  const checks = [
+    [!!ms, ms ? `Vault is a ${ms.k}-of-${ms.n} Bitcoin multisig (P2WSH), script read from a spend on-chain` : "Vault multisig script not seen yet"],
+    [ms && ms.keys_match_registered_signers, "Multisig keys are exactly the signer keys registered in the Starknet bridge"],
+    [d.deposit_quorum >= 2, `Starknet bridge needs ${d.deposit_quorum} of ${live} signers to mint a deposit`],
+    [d.signer_set_changes === 0, d.signer_set_changes === 0 ? "No signer removals or quorum changes since launch" : `${d.signer_set_changes} signer/quorum changes recorded`],
+    [!(d.under_backed_episodes || []).length, (d.under_backed_episodes || []).length ? `Vault fell below supply in ${(d.under_backed_episodes).length} period(s) since launch; lowest ${(d.lowest_ratio.ratio * 100).toFixed(2)}%` : "Vault never fell below 99% of supply since launch"],
+    [d.non_bridge_flows.out.length === 0, d.non_bridge_flows.out.length ? `${d.non_bridge_flows.out.length} vault outflow(s) had no withdrawal request on Starknet` : "Every vault outflow matches a withdrawal request"],
+    [d.withdrawals.pending.length === 0, d.withdrawals.pending.length ? `${d.withdrawals.pending.length} withdrawal(s) waiting` : "No withdrawals waiting"],
+  ];
+  $("checks").innerHTML = checks.map(([ok, t]) => `<li><span class="${ok ? "ok" : "warn"}">${ok ? "✓" : "!"}</span><span>${esc(t)}</span></li>`).join("");
+  $("alerts").innerHTML = d.alerts.map(a => `<div class="alert ${a.level}">${esc(a.text)}</div>`).join("");
+
+  $("signers").tBodies[0].innerHTML = d.signers.map(s => row([
+    [short(s.btc_public_key, 10), "mono"], [`<a href="https://voyager.online/contract/${s.starknet_address}">${short(s.starknet_address)}</a>`, "mono"],
+    [`${s.witnessed} / ${s.of}`, "num"], [s.median_minutes == null ? "–" : s.median_minutes + " min", "num"], [s.p90_minutes == null ? "–" : s.p90_minutes + " min", "num"]])).join("");
+
+  const w = d.withdrawals;
+  $("wsum").innerHTML = `<div>Requests</div><div>${w.count} (${btc(w.total)} BTC)</div><div>Paid</div><div>${w.paid}</div>` +
+    `<div>Median time to pay</div><div>${w.median_hours == null ? "–" : w.median_hours + " h"}</div><div>Minimum withdrawal</div><div>${btc(d.min_withdraw)} BTC</div>`;
+  $("pending").tBodies[0].innerHTML = w.pending.length ? w.pending.map(p => row([[short(p.destination, 10), "mono"], [btc(p.amount), "num"], [p.age_hours + " h", "num"]])).join("")
+    : row([["none", ""], ["", ""], ["", ""]]);
+  $("recent").tBodies[0].innerHTML = w.recent.map(p => row([[day(p.requested_at)], [`<a class="mono" href="https://mempool.space/tx/${p.btc_txid}">${short(p.btc_txid)}</a>`],
+    [btc(p.amount), "num"], [btc(p.received), "num"], [p.hours + " h", "num"]])).join("");
+
+  const f = d.fees, fw = Object.entries(f.external_fee_inputs || {});
+  $("fees").innerHTML = `<div>Fees paid from vault coins</div><div class="mono">${f.vault_paid_miner_fees.toLocaleString()} sats</div>` +
+    `<div>Requested − received by users</div><div class="mono">${f.requested_minus_received.toLocaleString()} sats</div>` +
+    `<div>External fee inputs</div><div class="mono">${fw.map(([a, v]) => `<a href="https://mempool.space/address/${a}">${short(a, 10)}</a> ${v.toLocaleString()} sats`).join("<br>") || "none"}</div>` +
+    `<div></div><div class="sub">Withdrawal transactions add a small input from a separate wallet to pay the miner fee, so users receive the full amount and the vault does not shrink.</div>`;
+
+  const tl = d.timeline || [];
+  if (tl.length > 1) {
+    const t0 = tl[0].t, t1 = d.updated_at, mx = Math.max(...tl.map(p => Math.max(p.held, p.supply)));
+    const X = t => ((t - t0) / (t1 - t0)) * 600, Y = v => 136 - (v / mx) * 130;
+    const step = k => { let s = ""; tl.forEach((p, i) => { s += (i ? `L${X(p.t)},${Y(tl[i - 1][k])} ` : `M${X(p.t)},${Y(p[k])} `) + `L${X(p.t)},${Y(p[k])} `; }); return s + `L600,${Y(tl[tl.length - 1][k])}`; };
+    const bands = (d.under_backed_episodes || []).map(e => `<rect x="${X(e.from)}" width="${Math.max(2, X(e.to || t1) - X(e.from))}" y="0" height="140" fill="var(--bad)" opacity=".12"/>`).join("");
+    $("timeline").innerHTML = bands + `<path d="${step("supply")}" fill="none" stroke="var(--mut)" stroke-width="1.5"/><path d="${step("held")}" fill="none" stroke="var(--acc)" stroke-width="1.5"/>`;
+  }
+  $("episodes").innerHTML = (d.under_backed_episodes || []).map(e =>
+    `<div class="alert high">Vault held as little as ${(e.min_ratio * 100).toFixed(2)}% of supply from ${day(e.from)} to ${e.to ? day(e.to) : "now"}.</div>`).join("");
+  const fl = [...d.non_bridge_flows.out.map(x => ({t: x.time, dir: "out", who: x.destination, a: x.amount, tx: x.btc_txid})),
+              ...d.non_bridge_flows.in.map(x => ({t: x.time, dir: "in", who: (x.senders || [])[0] || "", a: x.amount, tx: x.btc_txid}))].sort((a, b) => a.t - b.t);
+  $("flows").tBodies[0].innerHTML = fl.length ? fl.map(x => row([[`<a href="https://mempool.space/tx/${x.tx}">${day(x.t)}</a>`], [x.dir === "out" ? "out of vault" : "into vault"],
+    [`<a class="mono" href="https://mempool.space/address/${x.who}">${short(x.who, 10)}</a>`], [btc(x.a), "num"]])).join("") : row([["none"], [""], [""], [""]]);
+
+  $("links").innerHTML = `<div>Vault</div><div><a class="mono" href="https://mempool.space/address/${d.vault_address}">${esc(d.vault_address)}</a></div>` +
+    `<div>strkBTC token</div><div><a class="mono" href="https://voyager.online/token/${d.token}">${short(d.token, 10)}</a></div>` +
+    `<div>Bridge</div><div><a class="mono" href="https://voyager.online/contract/${d.bridge}">${short(d.bridge, 10)}</a></div>`;
+  const url = location.href.replace(/[^/]*$/, "");
+  $("embed").textContent = `<a href="${url}"><img src="${url}data/badge.svg" alt="strkBTC reserve"></a>`;
+
+  if (h.length > 1) {
+    const ys = h.map(p => p.held / p.supply), lo = Math.min(...ys, 0.9999), hi = Math.max(...ys, 1.0001);
+    const pts = ys.map((y, i) => `${(i / (ys.length - 1)) * 300},${80 - ((y - lo) / (hi - lo)) * 76 - 2}`).join(" ");
+    const one = 80 - ((1 - lo) / (hi - lo)) * 76 - 2;
+    $("spark").innerHTML = `<line x1="0" x2="300" y1="${one}" y2="${one}" stroke="currentColor" opacity=".2"/><polyline fill="none" stroke="var(--acc)" stroke-width="1.5" points="${pts}"/>`;
+  }
+}
+load().catch(e => { $("ratio").textContent = "data unavailable"; console.error(e); });
+</script>
+</body>
+</html>

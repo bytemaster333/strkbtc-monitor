@@ -105,7 +105,7 @@ async function load() {
   $("supply").textContent = btc(r.supply) + " strkBTC";
   $("held").textContent = btc(r.held) + " BTC";
   $("short").textContent = (r.shortfall > 0 ? "−" : "+") + Math.abs(r.shortfall).toLocaleString() + " sats " + (r.shortfall > 0 ? "(supply exceeds vault)" : "(vault exceeds supply)");
-  $("updated").textContent = ago(d.updated_at) + " · Starknet block " + d.starknet_block;
+  $("updated").textContent = day(d.updated_at) + " (" + ago(d.updated_at) + ") · Starknet block " + d.starknet_block;
 
   const ms = d.multisig, live = d.signers.length;
   const checks = [
@@ -159,7 +159,8 @@ async function load() {
   const url = location.href.replace(/[^/]*$/, "");
   $("embed").textContent = `<a href="${url}"><img src="${url}data/badge.svg" alt="strkBTC reserve"></a>`;
 
-  if (h.length > 1) {
+  if (h.length < 48) $("spark").style.display = "none"; // too few hourly points to be meaningful
+  else {
     const ys = h.map(p => p.held / p.supply), lo = Math.min(...ys, 0.9999), hi = Math.max(...ys, 1.0001);
     const pts = ys.map((y, i) => `${(i / (ys.length - 1)) * 300},${80 - ((y - lo) / (hi - lo)) * 76 - 2}`).join(" ");
     const one = 80 - ((1 - lo) / (hi - lo)) * 76 - 2;

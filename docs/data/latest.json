@@ -1,5 +1,5 @@
 {
- "updated_at": 1796743763,
+ "updated_at": 1796781059,
  "token": "0x0787150e306e6eae6e3f79dea881770e8bbff2c1b8eb490f969669ee945b3135",
  "bridge": "0x6401e25e7765e7b9c15fb990bb8533e4bb14c7fed06579e6bbe456e511de4a1",
  "vault_address": "bc1q3e8fswxnsp9vcfh4dprf9ufw7xwhwn22a6ny4qtdrdz58uwew49sxshfxc",
@@ -73,7 +73,7 @@
     "btc_txid": "d554c0dbe4bf2bed01060ab094eb7a9598bc94c8f84de77e8bbc2a8bfeef5ded",
     "vout": 0,
     "amount": 3658416058,
-    "age_hours": 2302.7,
+    "age_hours": 2313.0,
     "time": 1788454124,
     "senders": [
      "bc1qm403fmase3v6m48l8fplqahp2rdg2myelqdrud"
@@ -83,7 +83,7 @@
     "btc_txid": "5e022b9b561c147a772859e9cf7e2ae80e5a35c02e4803a108f962d9676e0395",
     "vout": 0,
     "amount": 11000000,
-    "age_hours": 2304.9,
+    "age_hours": 2315.3,
     "time": 1788446116,
     "senders": [
      "bc1qm403fmase3v6m48l8fplqahp2rdg2myelqdrud"
@@ -395,7 +395,7 @@
     "btc_txid": "d554c0dbe4bf2bed01060ab094eb7a9598bc94c8f84de77e8bbc2a8bfeef5ded",
     "vout": 0,
     "amount": 3658416058,
-    "age_hours": 2302.7,
+    "age_hours": 2313.0,
     "time": 1788454124,
     "senders": [
      "bc1qm403fmase3v6m48l8fplqahp2rdg2myelqdrud"
@@ -405,7 +405,7 @@
     "btc_txid": "5e022b9b561c147a772859e9cf7e2ae80e5a35c02e4803a108f962d9676e0395",
     "vout": 0,
     "amount": 11000000,
-    "age_hours": 2304.9,
+    "age_hours": 2315.3,
     "time": 1788446116,
     "senders": [
      "bc1qm403fmase3v6m48l8fplqahp2rdg2myelqdrud"
@@ -2303,5 +2303,5 @@
  ],
  "signer_set_changes": 0,
  "alerts": [],
- "starknet_block": 19189332
+ "starknet_block": 19211539
 }

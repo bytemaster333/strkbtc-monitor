@@ -1,13 +1,13 @@
 {
- "updated_at": 1797269159,
+ "updated_at": 1797342911,
  "token": "0x0787150e306e6eae6e3f79dea881770e8bbff2c1b8eb490f969669ee945b3135",
  "bridge": "0x6401e25e7765e7b9c15fb990bb8533e4bb14c7fed06579e6bbe456e511de4a1",
  "vault_address": "bc1q3e8fswxnsp9vcfh4dprf9ufw7xwhwn22a6ny4qtdrdz58uwew49sxshfxc",
  "reserve": {
-  "supply": 15777352770,
-  "held": 15777324086,
+  "supply": 15787451947,
+  "held": 15787423263,
   "shortfall": 28684,
-  "ratio": 0.999998181951027
+  "ratio": 0.9999981831140264
  },
  "deposit_quorum": 3,
  "min_withdraw": 10000000,
@@ -27,53 +27,53 @@
   {
    "starknet_address": "0x6765ab54878329285ebb705a82d972596598cb07f1ad676f3514fae172fc70b",
    "btc_public_key": "0254b093c11c3fb5f1a7240ad7f69ed468424684952a4a0d5df3723be3824745fb",
-   "witnessed": 141,
-   "of": 141,
-   "median_minutes": 56.0,
+   "witnessed": 143,
+   "of": 143,
+   "median_minutes": 56.8,
    "p90_minutes": 105.3
   },
   {
    "starknet_address": "0x6d93ae047398cad09349049a245637161b0dffaaa6ec5626ced1cb5a488198a",
    "btc_public_key": "02fd4d3d91ee7c9dd0f865637d76ea7cc3a82d123a660f795839e30f491a834ac9",
-   "witnessed": 141,
-   "of": 141,
-   "median_minutes": 57.1,
+   "witnessed": 143,
+   "of": 143,
+   "median_minutes": 57.3,
    "p90_minutes": 110.9
   },
   {
    "starknet_address": "0x5d10a38e48403bad462ad2c2a8ea0b24eb2ebf2c3d2591aa34237347e7357e0",
    "btc_public_key": "035df754188d82480df4ed463d58de803f29ca65e5739fdb9f0445e3ec5972aaf7",
-   "witnessed": 141,
-   "of": 141,
-   "median_minutes": 56.8,
+   "witnessed": 143,
+   "of": 143,
+   "median_minutes": 56.9,
    "p90_minutes": 104.7
   },
   {
    "starknet_address": "0x6785c52d00eb5b94e6e5d0328f12999e490a7f57a2195d4bf5c472baf903c3f",
    "btc_public_key": "03a739e7bf45535e0833f0aae06bcf888e26a2ea0e569daac138729ddcf299412d",
-   "witnessed": 141,
-   "of": 141,
-   "median_minutes": 57.1,
+   "witnessed": 143,
+   "of": 143,
+   "median_minutes": 57.2,
    "p90_minutes": 110.2
   },
   {
    "starknet_address": "0x36668bd157992b5a79280daa2a89ac65932edf1467ee6b323738685a4af79a3",
    "btc_public_key": "02346e434e22ce057662358aeb1ea43e8e6e2280f14bb7731205f97f2896ab78e7",
-   "witnessed": 141,
-   "of": 141,
-   "median_minutes": 57.0,
+   "witnessed": 143,
+   "of": 143,
+   "median_minutes": 57.2,
    "p90_minutes": 111.2
   }
  ],
  "deposits": {
-  "count": 141,
-  "total": 24145844867,
+  "count": 143,
+  "total": 24165944044,
   "unminted": [
    {
     "btc_txid": "d554c0dbe4bf2bed01060ab094eb7a9598bc94c8f84de77e8bbc2a8bfeef5ded",
     "vout": 0,
     "amount": 3658416058,
-    "age_hours": 2448.6,
+    "age_hours": 2469.1,
     "time": 1788454124,
     "senders": [
      "bc1qm403fmase3v6m48l8fplqahp2rdg2myelqdrud"
@@ -83,7 +83,7 @@
     "btc_txid": "5e022b9b561c147a772859e9cf7e2ae80e5a35c02e4803a108f962d9676e0395",
     "vout": 0,
     "amount": 11000000,
-    "age_hours": 2450.8,
+    "age_hours": 2471.3,
     "time": 1788446116,
     "senders": [
      "bc1qm403fmase3v6m48l8fplqahp2rdg2myelqdrud"
@@ -92,12 +92,21 @@
   ]
  },
  "withdrawals": {
-  "count": 43,
-  "total": 8368492097,
-  "paid": 43,
+  "count": 44,
+  "total": 8378492097,
+  "paid": 44,
   "pending": [],
   "median_hours": 5.5,
   "recent": [
+   {
+    "amount": 10000000,
+    "received": 10000000,
+    "btc_txid": "9e406dbe4a07bf93bcd75204b7e7f0aaab0c56c4c272f3201536d2b93e4492c5",
+    "destination": "bc1qsg9dv88tgfc0zuftkvgvaxz5wfq3dkw099m9dp",
+    "requested_at": 1797299091,
+    "paid_at": 1797312816,
+    "hours": 3.81
+   },
    {
     "amount": 424012867,
     "received": 424012867,
@@ -268,15 +277,6 @@
     "requested_at": 1783761047,
     "paid_at": 1783778822,
     "hours": 4.94
-   },
-   {
-    "amount": 280009639,
-    "received": 280009639,
-    "btc_txid": "e40b7abae88d2e8ed552e3b3135e6b9db8b5724f93307142b9d56dfe287afd9c",
-    "destination": "bc1qcztfqma6juat2qx6gttp7fn5zvclnsj20zmg53",
-    "requested_at": 1782620779,
-    "paid_at": 1782643112,
-    "hours": 6.2
    }
   ]
  },
@@ -284,8 +284,8 @@
   "vault_paid_miner_fees": 0,
   "requested_minus_received": 0,
   "external_fee_inputs": {
+   "bc1qau4uptsl2jgwum6hek707356z3sg6s25ya63r4": 21000,
    "bc1q59dk4gwv4gvv6z2rs4jt2ct9jem7vrsj50qj8d": 20000,
-   "bc1qau4uptsl2jgwum6hek707356z3sg6s25ya63r4": 20000,
    "bc1qrpkkuru5can53ux02r4f02a2q6rlpwv0tuw5xl": 17500,
    "bc1qlzy7k9yy29y4srcunnsh7799fqwqx3hzxpcmu7": 16000,
    "bc1q63ns372jftcpysmjhvagt6cufm73jzdvc06dam": 10000
@@ -395,7 +395,7 @@
     "btc_txid": "d554c0dbe4bf2bed01060ab094eb7a9598bc94c8f84de77e8bbc2a8bfeef5ded",
     "vout": 0,
     "amount": 3658416058,
-    "age_hours": 2448.6,
+    "age_hours": 2469.1,
     "time": 1788454124,
     "senders": [
      "bc1qm403fmase3v6m48l8fplqahp2rdg2myelqdrud"
@@ -405,7 +405,7 @@
     "btc_txid": "5e022b9b561c147a772859e9cf7e2ae80e5a35c02e4803a108f962d9676e0395",
     "vout": 0,
     "amount": 11000000,
-    "age_hours": 2450.8,
+    "age_hours": 2471.3,
     "time": 1788446116,
     "senders": [
      "bc1qm403fmase3v6m48l8fplqahp2rdg2myelqdrud"
@@ -2288,6 +2288,36 @@
    "t": 1796253730,
    "held": 15777324086,
    "supply": 15777352770
+  },
+  {
+   "t": 1797280846,
+   "held": 15787324086,
+   "supply": 15777352770
+  },
+  {
+   "t": 1797286116,
+   "held": 15787324086,
+   "supply": 15787352770
+  },
+  {
+   "t": 1797291857,
+   "held": 15797423263,
+   "supply": 15787352770
+  },
+  {
+   "t": 1797295421,
+   "held": 15797423263,
+   "supply": 15797451947
+  },
+  {
+   "t": 1797299091,
+   "held": 15797423263,
+   "supply": 15787451947
+  },
+  {
+   "t": 1797312816,
+   "held": 15787423263,
+   "supply": 15787451947
   }
  ],
  "lowest_ratio": {
@@ -2303,5 +2333,5 @@
  ],
  "signer_set_changes": 0,
  "alerts": [],
- "starknet_block": 19502395
+ "starknet_block": 19546183
 }
